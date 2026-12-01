@@ -1,0 +1,179 @@
+<title>おみくじ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and festive: a shrine visit
+   IDEA the hexagonal wooden omikuji box and the folded paper slip you get at a shrine
+   PICTURE the box drawn large, shaking and dropping a numbered stick; beside it the vertical-written slip
+   COLOUR vermilion torii ground, white paper, sumi ink, gold accent
+   TYPE Shippori Mincho B1 for fortune and title + Zen Kaku Gothic New for UI
+   LAYOUT laptop: box left on vermilion, slip right; phone: title, box, button, slip stacked */
+:root{color-scheme:light dark;--red:light-dark(#c8321b,#8f2212);--red2:light-dark(#a82614,#6e190d);--paper:light-dark(#ffffff,#f3efe6);--ink:#1b1714;--gold:#e0b04a;--wood:#b7834a;--wood2:#8c5f2e;--wood3:#d9a96b;--on:#fff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--red);color:var(--on);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:800 clamp(36px,5vw,52px)/1.05 "Shippori Mincho B1",serif;letter-spacing:-.02em;margin:0 0 6px}
+.lead{margin:0 0 24px;opacity:.9}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:stretch}
+.stage{display:flex;flex-direction:column;align-items:center;gap:20px;background:var(--red2);border-radius:6px;padding:24px 16px}
+.fig{position:relative;width:100%;max-width:340px;aspect-ratio:3/4}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#box{transform-origin:170px 400px}
+.shake #box{animation:sh .14s ease-in-out 5 alternate}
+@keyframes sh{from{transform:rotate(-14deg) translateX(-6px)}to{transform:rotate(14deg) translateX(6px)}}
+#stick{transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.out #stick{transform:translateY(-70px)}
+button{font:700 18px "Zen Kaku Gothic New",sans-serif;min-height:52px;padding:0 36px;border-radius:999px;border:2px solid var(--gold);background:var(--gold);color:var(--ink);cursor:pointer}
+button:hover{filter:brightness(1.07)}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.6;cursor:default}
+.ghost{background:transparent;color:var(--on);border-color:rgba(255,255,255,.6);font-size:14px;min-height:44px;padding:0 18px}
+.slip{background:var(--paper);color:var(--ink);border-radius:2px;padding:28px 24px;box-shadow:0 2px 0 rgba(0,0,0,.15);display:flex;flex-direction:column;gap:16px;position:relative}
+.slip::before{content:"";position:absolute;inset:8px;border:1px solid #c8321b;pointer-events:none}
+.slip-head{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#7a6a5a;padding-inline:8px}
+.vert{writing-mode:vertical-rl;display:flex;gap:18px;height:360px;overflow-x:auto;padding:8px;font-family:"Shippori Mincho B1",serif}
+.rank{font-size:64px;font-weight:800;line-height:1;color:#c8321b;letter-spacing:.1em;padding-left:8px;border-left:1px solid #e5d9cc}
+.poem{font-size:17px;line-height:1.8;padding-left:12px;border-left:1px solid #e5d9cc;white-space:pre-line}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;padding-inline:8px;margin:0}
+.items div{display:flex;gap:10px;padding:6px 0;border-bottom:1px dotted #d6c8b8}
+.items dt{font-weight:700;color:#c8321b;white-space:nowrap}
+.items dd{margin:0;font-size:15px}
+.hist{margin-top:28px}
+.hist h2{font:700 20px "Shippori Mincho B1",serif;margin:0 0 10px}
+.hist ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.hist li{background:rgba(255,255,255,.14);border-radius:4px;padding:6px 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.slip.new{animation:op .5s ease-out}
+@keyframes op{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}.vert{height:320px}.rank{font-size:52px}}
+@media(max-width:420px){.items{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.shake #box,.slip.new{animation:none}#stick{transition:none}}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1>おみくじ</h1>
+  <p class="lead">筒を振って、今日の運勢を占いましょう。</p>
+  <div class="main">
+    <div class="stage">
+      <div class="fig" id="fig">
+        <svg viewBox="0 0 340 450" aria-label="おみくじの筒">
+          <ellipse cx="170" cy="432" rx="110" ry="12" fill="rgba(0,0,0,.25)"/>
+          <g id="box">
+            <g id="stick">
+              <rect x="158" y="40" width="24" height="110" rx="3" fill="#f1dfbf"/>
+              <rect x="158" y="40" width="6" height="110" fill="#fff6e4"/>
+              <text id="num" x="170" y="74" text-anchor="middle" font-family="Shippori Mincho B1,serif" font-size="16" font-weight="800" fill="#1b1714" writing-mode="tb">十二</text>
+            </g>
+            <polygon points="80,90 125,72 215,72 260,90 260,420 215,430 125,430 80,420" fill="var(--wood2)"/>
+            <polygon points="125,72 215,72 215,430 125,430" fill="var(--wood)"/>
+            <polygon points="80,90 125,72 125,430 80,420" fill="var(--wood3)"/>
+            <polygon points="80,90 125,104 215,104 260,90 215,72 125,72" fill="#6f4824"/>
+            <ellipse cx="170" cy="88" rx="16" ry="6" fill="#2a1a0c"/>
+            <rect x="80" y="130" width="180" height="16" fill="#1b1714" opacity=".85"/>
+            <rect x="80" y="380" width="180" height="16" fill="#1b1714" opacity=".85"/>
+            <rect x="138" y="170" width="64" height="190" fill="#fff"/>
+            <rect x="142" y="174" width="56" height="182" fill="none" stroke="#c8321b"/>
+            <text x="170" y="200" text-anchor="middle" font-family="Shippori Mincho B1,serif" font-size="36" font-weight="800" fill="#1b1714">御</text>
+            <text x="170" y="256" text-anchor="middle" font-family="Shippori Mincho B1,serif" font-size="36" font-weight="800" fill="#1b1714">神</text>
+            <text x="170" y="312" text-anchor="middle" font-family="Shippori Mincho B1,serif" font-size="36" font-weight="800" fill="#1b1714">籤</text>
+            <circle cx="170" cy="340" r="7" fill="#c8321b"/>
+          </g>
+        </svg>
+      </div>
+      <div class="row">
+        <button id="draw">おみくじを引く</button>
+        <button class="ghost" id="reset">履歴を消す</button>
+      </div>
+    </div>
+
+    <article class="slip" id="slip" aria-live="polite">
+      <div class="slip-head"><span id="no">第十二番</span><span id="date"></span></div>
+      <div class="vert">
+        <div class="rank" id="rank">大吉</div>
+        <div class="poem" id="poem"></div>
+      </div>
+      <dl class="items" id="items"></dl>
+    </article>
+  </div>
+
+  <section class="hist">
+    <h2>これまでの結果</h2>
+    <ol id="hist"></ol>
+  </section>
+</div></div>
+
+<script>
+{
+const RANKS=[
+  {r:'大吉',w:16,p:'春風に\n花ひらく道\n迷いなく\n心のままに\n進むがよし'},
+  {r:'中吉',w:20,p:'雲晴れて\n月のひかりの\nさやけさよ\n焦らず待てば\n願いかなう'},
+  {r:'小吉',w:20,p:'小さき芽も\n日ごとに伸びる\n若竹の\n積み重ねこそ\n幸の種'},
+  {r:'吉',w:18,p:'穏やかな\n川の流れに\n身をまかせ\n無理をせずとも\n福は来たらん'},
+  {r:'末吉',w:14,p:'冬枯れの\n枝にも宿る\n春の色\nいまは耐えて\n時を待つべし'},
+  {r:'凶',w:12,p:'荒波も\nやがて静まる\n浜の朝\n慎み深く\n過ごせば吉に'}
+];
+const CATS={
+  '願望':[['思いのままに叶う','人の助けで叶う'],['時間はかかるが叶う','焦らず待て'],['控えめにすれば叶う','欲張るな']],
+  '待人':[['来る 喜びあり','便りあり'],['遅れて来る','少し待て'],['来ず','こちらから動け']],
+  '失物':[['すぐ出る','身近にあり'],['高い所にあり','時間をおけば出る'],['出にくし','諦めも肝心']],
+  '旅行':[['西が吉','どこへ行っても良し'],['近場がよし','早めの支度を'],['控えよ','忘れ物に注意']],
+  '学問':[['努力が実を結ぶ','自信を持て'],['基礎を固めよ','復習が鍵'],['油断大敵','集中せよ']],
+  '商売':[['利益あり','新しい事に吉'],['堅実にすれば利あり','焦るな'],['損あり','守りに徹せよ']],
+  '恋愛':[['想いが通じる','素直になれ'],['良き縁あり','誠実であれ'],['今は自分を磨け','急くと失う']],
+  '健康':[['すこぶる良好','活力に満ちる'],['無理をしなければ良し','睡眠を大切に'],['油断すると崩す','養生せよ']]
+};
+const KAN='〇一二三四五六七八九';
+const kan=n=>{if(n<10)return KAN[n];const t=Math.floor(n/10),o=n%10;return (t>1?KAN[t]:'')+'十'+(o?KAN[o]:'')};
+const $=id=>document.getElementById(id);
+const tier=i=>i<=1?0:i<=3?1:2;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const roll=()=>{const tot=RANKS.reduce((s,x)=>s+x.w,0);let v=Math.random()*tot;for(let i=0;i<RANKS.length;i++){v-=RANKS[i].w;if(v<0)return i}return 0};
+const make=()=>{const i=roll();const t=tier(i);const items=Object.entries(CATS).map(([k,v])=>[k,pick(v[t])]);return{i,n:1+Math.floor(Math.random()*50),items,d:new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric'})}};
+
+let hist=[];
+try{hist=JSON.parse(localStorage.getItem('omikuji-hist')||'[]')}catch(e){hist=[]}
+const save=()=>{try{localStorage.setItem('omikuji-hist',JSON.stringify(hist.slice(0,12)))}catch(e){}};
+
+function show(f,anim){
+  const R=RANKS[f.i];
+  $('rank').textContent=R.r;
+  $('poem').textContent=R.p;
+  $('no').textContent='第'+kan(f.n)+'番';
+  $('num').textContent=kan(f.n);
+  $('date').textContent=f.d;
+  $('items').innerHTML=f.items.map(()=>'<div><dt></dt><dd></dd></div>').join('');
+  [...$('items').children].forEach((el,k)=>{el.children[0].textContent=f.items[k][0];el.children[1].textContent=f.items[k][1]});
+  if(anim){const s=$('slip');s.classList.remove('new');void s.offsetWidth;s.classList.add('new')}
+}
+function renderHist(){
+  $('hist').innerHTML=hist.length?hist.map(()=>'<li></li>').join(''):'<li>まだありません</li>';
+  if(hist.length)[...$('hist').children].forEach((li,k)=>{li.textContent=hist[k].d+'　'+RANKS[hist[k].i].r})
+}
+
+const fig=$('fig'),btn=$('draw');
+btn.addEventListener('click',()=>{
+  btn.disabled=true;
+  fig.classList.remove('out');fig.classList.add('shake');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>{
+    fig.classList.remove('shake');
+    const f=make();
+    $('num').textContent=kan(f.n);
+    fig.classList.add('out');
+    setTimeout(()=>{show(f,true);hist.unshift(f);hist=hist.slice(0,12);save();renderHist();btn.disabled=false;btn.textContent='もう一度引く'},still?0:500);
+  },still?0:720);
+});
+$('reset').addEventListener('click',()=>{hist=[];save();renderHist()});
+
+const first=hist[0]||{i:0,n:12,items:Object.entries(CATS).map(([k,v])=>[k,v[0][0]]),d:new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric'})};
+show(first,false);
+fig.classList.add('out');
+renderHist();
+}
+</script>

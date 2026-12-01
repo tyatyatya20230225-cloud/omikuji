@@ -3,103 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#c8321b">
+<meta name="theme-color" content="#ffd9e4">
 <title>おみくじ</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion, hushed and festive: a shrine visit
-   IDEA the hexagonal wooden omikuji box and the folded paper slip you get at a shrine
-   PICTURE the box drawn large, shaking and dropping a numbered stick; beside it the vertical-written slip
-   COLOUR vermilion torii ground, white paper, sumi ink, gold accent
-   TYPE Shippori Mincho B1 for fortune and title + Zen Kaku Gothic New for UI
-   LAYOUT laptop: box left on vermilion, slip right; phone: title, box, button, slip stacked */
-:root{color-scheme:light dark;--red:light-dark(#c8321b,#8f2212);--red2:light-dark(#a82614,#6e190d);--paper:light-dark(#ffffff,#f3efe6);--ink:#1b1714;--gold:#e0b04a;--wood:#b7834a;--wood2:#8c5f2e;--wood3:#d9a96b;--on:#fff}
+/* VOICE occasion, playful and cute
+   IDEA a pastel omikuji box character with a face, like a shrine charm turned into a mascot
+   PICTURE the smiling box shaking out a stick, sakura petals drifting around it; beside it a rounded paper slip
+   COLOUR sakura pink ground, white paper, cocoa ink, mint and lemon accents; plum night in dark mode
+   TYPE Mochiy Pop One for title and rank + Zen Maru Gothic for text
+   LAYOUT laptop: mascot stage left, slip right; phone: title, mascot, button, slip stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffd9e4,#2b1f33);--stage:light-dark(#ffeef3,#3a2a45);--ink:light-dark(#5a3838,#ffe9f0);--pink:#ff7fa3;--pink2:#ffb3c7;--pink3:#ffd3de;--mint:#8fdcc0;--lemon:#ffe27a;--paper:#fffdfd;--cocoa:#5a3838;--soft:#a07c7c}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--red);color:var(--on);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1180px;margin:0 auto}
-h1{font:800 clamp(36px,5vw,52px)/1.05 "Shippori Mincho B1",serif;letter-spacing:-.02em;margin:0 0 6px}
-.lead{margin:0 0 24px;opacity:.9}
-.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:stretch}
-.stage{display:flex;flex-direction:column;align-items:center;gap:20px;background:var(--red2);border-radius:6px;padding:24px 16px}
-.fig{position:relative;width:100%;max-width:340px;aspect-ratio:3/4}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(circle,color-mix(in srgb,var(--pink) 22%,transparent) 2px,transparent 2.5px);background-size:26px 26px}
+.band{padding-block:clamp(22px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font:400 clamp(36px,5vw,52px)/1.1 "Mochiy Pop One",sans-serif;margin:0 0 4px;color:var(--pink);-webkit-text-stroke:0}
+.lead{margin:0 0 22px;font-weight:700}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3.5vw,44px);align-items:stretch}
+.stage{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:18px;background:var(--stage);border-radius:32px;padding:26px 16px;border:3px solid var(--pink2)}
+.petal{position:absolute;top:-20px;width:14px;height:12px;background:var(--pink2);border-radius:12px 0 12px 0;opacity:.8;animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(620px) rotate(320deg)}}
+.fig{position:relative;width:100%;max-width:300px;aspect-ratio:3/4}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#box{transform-origin:170px 400px}
-.shake #box{animation:sh .14s ease-in-out 5 alternate}
-@keyframes sh{from{transform:rotate(-14deg) translateX(-6px)}to{transform:rotate(14deg) translateX(6px)}}
-#stick{transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
-.out #stick{transform:translateY(-70px)}
-button{font:700 18px "Zen Kaku Gothic New",sans-serif;min-height:52px;padding:0 36px;border-radius:999px;border:2px solid var(--gold);background:var(--gold);color:var(--ink);cursor:pointer}
-button:hover{filter:brightness(1.07)}
-button:active{transform:translateY(1px)}
-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-button:disabled{opacity:.6;cursor:default}
-.ghost{background:transparent;color:var(--on);border-color:rgba(255,255,255,.6);font-size:14px;min-height:44px;padding:0 18px}
-.slip{background:var(--paper);color:var(--ink);border-radius:2px;padding:28px 24px;box-shadow:0 2px 0 rgba(0,0,0,.15);display:flex;flex-direction:column;gap:16px;position:relative}
-.slip::before{content:"";position:absolute;inset:8px;border:1px solid #c8321b;pointer-events:none}
-.slip-head{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#7a6a5a;padding-inline:8px}
-.vert{writing-mode:vertical-rl;display:flex;gap:18px;height:360px;overflow-x:auto;padding:8px;font-family:"Shippori Mincho B1",serif}
-.rank{font-size:64px;font-weight:800;line-height:1;color:#c8321b;letter-spacing:.1em;padding-left:8px;border-left:1px solid #e5d9cc}
-.poem{font-size:17px;line-height:1.8;padding-left:12px;border-left:1px solid #e5d9cc;white-space:pre-line}
-.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;padding-inline:8px;margin:0}
-.items div{display:flex;gap:10px;padding:6px 0;border-bottom:1px dotted #d6c8b8}
-.items dt{font-weight:700;color:#c8321b;white-space:nowrap}
-.items dd{margin:0;font-size:15px}
-.lucky-h{font:700 16px "Shippori Mincho B1",serif;color:#c8321b;margin:4px 8px 0}
-.lucky{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-inline:8px;margin:0}
-.lucky div{background:#fbf1e6;border-radius:4px;padding:8px 12px}
-.lucky dt{font-size:13px;color:#7a6a5a}
-.lucky dd{margin:0;font:700 18px/1.4 "Shippori Mincho B1",serif}
-.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.2)}
-.note{font-size:14px;margin:0;text-align:center;opacity:.92}
-.wait .rank{color:#b9a993}
-.hist{margin-top:28px}
-.hist h2{font:700 20px "Shippori Mincho B1",serif;margin:0 0 10px}
-.hist ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
-.hist li{background:rgba(255,255,255,.14);border-radius:4px;padding:6px 12px;font-size:14px}
+#box{transform-origin:170px 410px}
+.shake #box{animation:sh .13s ease-in-out 6 alternate}
+@keyframes sh{from{transform:rotate(-12deg) translateX(-6px)}to{transform:rotate(12deg) translateX(6px)}}
+#stick{transition:transform .5s cubic-bezier(.2,1.5,.4,1)}
+.out #stick{transform:translateY(-66px)}
+.blink{animation:bl 4s infinite}
+@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.eyeL{transform-origin:140px 180px}.eyeR{transform-origin:200px 180px}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.slip.new{animation:op .5s ease-out}
-@keyframes op{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}.vert{height:320px}.rank{font-size:52px}}
+button{font:700 18px "Zen Maru Gothic",sans-serif;min-height:54px;padding:0 34px;border-radius:999px;border:3px solid var(--cocoa);background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 5px 0 var(--cocoa);transition:transform .1s,box-shadow .1s}
+button:hover{background:#ff6b95}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--cocoa)}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button:disabled{background:var(--pink3);color:var(--cocoa);cursor:default;transform:translateY(4px);box-shadow:0 1px 0 var(--cocoa)}
+.ghost{background:#fff;color:var(--cocoa);font-size:14px;min-height:44px;padding:0 18px;box-shadow:0 3px 0 var(--cocoa)}
+.ghost:hover{background:var(--lemon)}
+.note{font-size:14px;margin:0;text-align:center;font-weight:700;background:#fff;color:var(--cocoa);border-radius:999px;padding:4px 14px}
+.slip{background:var(--paper);color:var(--cocoa);border-radius:28px;padding:26px 22px;display:flex;flex-direction:column;gap:16px;position:relative;border:3px solid var(--pink2);box-shadow:0 8px 0 var(--pink2)}
+.slip::before{content:"";position:absolute;inset:9px;border:2px dashed var(--pink3);border-radius:20px;pointer-events:none}
+.slip-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--soft);padding-inline:8px;font-weight:700}
+.slip-head span:first-child{background:var(--mint);color:var(--cocoa);border-radius:999px;padding:2px 12px}
+.vert{writing-mode:vertical-rl;display:flex;gap:16px;height:340px;overflow-x:auto;padding:8px}
+.rank{font:400 60px/1 "Mochiy Pop One",sans-serif;color:var(--pink);letter-spacing:.08em;padding:14px 10px;background:var(--pink3);border-radius:999px;align-self:flex-start}
+.poem{font-size:17px;line-height:1.9;white-space:pre-line;font-weight:700}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;padding-inline:8px;margin:0}
+.items div{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:2px dotted var(--pink3)}
+.items dt{font-weight:700;color:#fff;background:var(--pink);border-radius:8px;padding:0 7px;font-size:14px;white-space:nowrap}
+.items dd{margin:0;font-size:15px}
+.lucky-h{font:400 17px "Mochiy Pop One",sans-serif;color:var(--pink);margin:4px 8px 0}
+.lucky{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-inline:8px;margin:0}
+.lucky div{border-radius:18px;padding:8px 14px}
+.lucky div:nth-child(1){background:#fff4c7}
+.lucky div:nth-child(2){background:#ffe3ea}
+.lucky div:nth-child(3){background:#dcf5ec}
+.lucky div:nth-child(4){background:#e8e4ff}
+.lucky dt{font-size:13px;color:var(--soft);font-weight:700}
+.lucky dd{margin:0;font-size:18px;font-weight:700;line-height:1.4}
+.sw{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:2px solid var(--cocoa)}
+.wait .rank{color:var(--pink2);background:#fff0f4}
+.hist{margin-top:30px}
+.hist h2{font:400 20px "Mochiy Pop One",sans-serif;margin:0 0 10px;color:var(--pink)}
+.hist ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.hist li{background:#fff;color:var(--cocoa);border:2px solid var(--pink2);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700}
+.slip.new{animation:op .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes op{from{opacity:0;transform:scale(.85) rotate(-3deg)}to{opacity:1;transform:none}}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}.vert{height:310px}.rank{font-size:50px}}
+@media(max-width:480px){.band{padding-block:18px}.lead{margin-bottom:14px}.stage{padding:18px 12px;gap:14px;border-radius:26px}.fig{max-width:220px}.slip{padding:22px 14px}button{padding:0 24px}}
 @media(max-width:420px){.items{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){.band{padding-block:20px}.lead{margin-bottom:16px}.stage{padding:16px 12px;gap:14px}.fig{max-width:240px}.slip{padding:22px 16px}button{padding:0 26px}}
-@media(prefers-reduced-motion:reduce){.shake #box,.slip.new{animation:none}#stick{transition:none}}
+@media(prefers-reduced-motion:reduce){.shake #box,.slip.new,.petal,.blink{animation:none}#stick{transition:none}.petal{display:none}}
 </style>
 </head>
 <body>
 
 <div class="band"><div class="wrap">
   <h1>おみくじ</h1>
-  <p class="lead">筒を振って、今日の運勢を占いましょう。おみくじは1日1回です。</p>
+  <p class="lead">筒をふって、今日の運勢をうらなおう。1日1回だけ引けるよ。</p>
   <div class="main">
-    <div class="stage">
+    <div class="stage" id="stage">
       <div class="fig" id="fig">
-        <svg viewBox="0 0 340 450" aria-label="おみくじの筒">
-          <ellipse cx="170" cy="432" rx="110" ry="12" fill="rgba(0,0,0,.25)"/>
+        <svg viewBox="0 0 340 450" aria-label="顔のついたおみくじの筒">
+          <ellipse cx="170" cy="428" rx="100" ry="12" fill="var(--pink2)" opacity=".6"/>
           <g id="box">
             <g id="stick">
-              <rect x="158" y="40" width="24" height="110" rx="3" fill="#f1dfbf"/>
-              <rect x="158" y="40" width="6" height="110" fill="#fff6e4"/>
-              <text id="num" x="170" y="74" text-anchor="middle" font-family="Shippori Mincho B1,serif" font-size="16" font-weight="800" fill="#1b1714" writing-mode="tb">十二</text>
+              <rect x="157" y="36" width="26" height="110" rx="10" fill="#fff4c7" stroke="#5a3838" stroke-width="3"/>
+              <text id="num" x="170" y="66" text-anchor="middle" font-family="Mochiy Pop One,sans-serif" font-size="15" fill="#5a3838" writing-mode="tb">十二</text>
             </g>
-            <polygon points="80,90 125,72 215,72 260,90 260,420 215,430 125,430 80,420" fill="var(--wood2)"/>
-            <polygon points="125,72 215,72 215,430 125,430" fill="var(--wood)"/>
-            <polygon points="80,90 125,72 125,430 80,420" fill="var(--wood3)"/>
-            <polygon points="80,90 125,104 215,104 260,90 215,72 125,72" fill="#6f4824"/>
-            <ellipse cx="170" cy="88" rx="16" ry="6" fill="#2a1a0c"/>
-            <rect x="80" y="130" width="180" height="16" fill="#1b1714" opacity=".85"/>
-            <rect x="80" y="380" width="180" height="16" fill="#1b1714" opacity=".85"/>
-            <rect x="138" y="170" width="64" height="190" fill="#fff"/>
-            <rect x="142" y="174" width="56" height="182" fill="none" stroke="#c8321b"/>
-            <text x="170" y="200" text-anchor="middle" font-family="Shippori Mincho B1,serif" font-size="36" font-weight="800" fill="#1b1714">御</text>
-            <text x="170" y="256" text-anchor="middle" font-family="Shippori Mincho B1,serif" font-size="36" font-weight="800" fill="#1b1714">神</text>
-            <text x="170" y="312" text-anchor="middle" font-family="Shippori Mincho B1,serif" font-size="36" font-weight="800" fill="#1b1714">籤</text>
-            <circle cx="170" cy="340" r="7" fill="#c8321b"/>
+            <rect x="80" y="80" width="180" height="340" rx="44" fill="#ffb3c7" stroke="#5a3838" stroke-width="4"/>
+            <rect x="96" y="96" width="34" height="300" rx="17" fill="#ffd3de"/>
+            <ellipse cx="170" cy="100" rx="58" ry="14" fill="#ff7fa3" stroke="#5a3838" stroke-width="3"/>
+            <ellipse cx="170" cy="100" rx="16" ry="6" fill="#5a3838"/>
+            <g class="blink eyeL"><ellipse cx="140" cy="180" rx="9" ry="12" fill="#5a3838"/><circle cx="143" cy="175" r="3.5" fill="#fff"/></g>
+            <g class="blink eyeR"><ellipse cx="200" cy="180" rx="9" ry="12" fill="#5a3838"/><circle cx="203" cy="175" r="3.5" fill="#fff"/></g>
+            <ellipse cx="122" cy="204" rx="14" ry="8" fill="#ff7fa3" opacity=".7"/>
+            <ellipse cx="218" cy="204" rx="14" ry="8" fill="#ff7fa3" opacity=".7"/>
+            <path d="M158 202 q12 14 24 0" fill="none" stroke="#5a3838" stroke-width="4" stroke-linecap="round"/>
+            <rect x="80" y="236" width="180" height="22" fill="#8fdcc0" stroke="#5a3838" stroke-width="3"/>
+            <path d="M170 247 l-22 -14 v28 z M170 247 l22 -14 v28 z" fill="#ffe27a" stroke="#5a3838" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="170" cy="247" r="7" fill="#ff7fa3" stroke="#5a3838" stroke-width="3"/>
+            <rect x="132" y="278" width="76" height="118" rx="16" fill="#fff" stroke="#5a3838" stroke-width="3"/>
+            <text x="170" y="306" text-anchor="middle" font-family="Mochiy Pop One,sans-serif" font-size="22" fill="#ff7fa3">お</text>
+            <text x="170" y="336" text-anchor="middle" font-family="Mochiy Pop One,sans-serif" font-size="22" fill="#ff7fa3">み</text>
+            <text x="170" y="366" text-anchor="middle" font-family="Mochiy Pop One,sans-serif" font-size="22" fill="#ff7fa3">く</text>
+            <text x="170" y="390" text-anchor="middle" font-family="Mochiy Pop One,sans-serif" font-size="22" fill="#ff7fa3">じ</text>
+          </g>
+          <g fill="#ffe27a" stroke="#5a3838" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M44 120 l6 12 13 2 -10 9 3 13 -12 -7 -12 7 3 -13 -10 -9 13 -2z"/>
+            <path d="M292 210 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z"/>
           </g>
         </svg>
       </div>
@@ -155,30 +173,34 @@ const CATS={
   '恋愛':[['想いが通じる','素直になれ'],['良き縁あり','誠実であれ'],['今は自分を磨け','急くと失う']],
   '健康':[['すこぶる良好','活力に満ちる'],['無理をしなければ良し','睡眠を大切に'],['油断すると崩す','養生せよ']]
 };
+const ITEMS=['お守り','手鏡','白いハンカチ','鈴のついた小物','折りたたみ傘','和菓子','温かい緑茶','文庫本','万年筆','イヤホン','マグカップ','キーホルダー','手帳','ハンドクリーム','スニーカー','腕時計','栞','観葉植物','おにぎり','香りのよい石けん'];
+const COLORS=[['朱色','#d3381c'],['山吹色','#f8b500'],['若竹色','#68be8d'],['藍色','#165e83'],['桜色','#f6c5c9'],['藤色','#bbbcde'],['白','#ffffff'],['黒','#1b1714'],['金色','#e0b04a'],['空色','#a0d8ef']];
+const DIRS=['北','北東','東','南東','南','南西','西','北西'];
 const KAN='〇一二三四五六七八九';
 const kan=n=>{if(n<10)return KAN[n];const t=Math.floor(n/10),o=n%10;return (t>1?KAN[t]:'')+'十'+(o?KAN[o]:'')};
 const $=id=>document.getElementById(id);
 const tier=i=>i<=1?0:i<=3?1:2;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const roll=()=>{const tot=RANKS.reduce((s,x)=>s+x.w,0);let v=Math.random()*tot;for(let i=0;i<RANKS.length;i++){v-=RANKS[i].w;if(v<0)return i}return 0};
-const ITEMS=['お守り','手鏡','白いハンカチ','鈴のついた小物','折りたたみ傘','和菓子','温かい緑茶','文庫本','万年筆','イヤホン','マグカップ','キーホルダー','手帳','ハンドクリーム','スニーカー','腕時計','栞','観葉植物','おにぎり','香りのよい石けん'];
-const COLORS=[['朱色','#d3381c'],['山吹色','#f8b500'],['若竹色','#68be8d'],['藍色','#165e83'],['桜色','#f6c5c9'],['藤色','#bbbcde'],['白','#ffffff'],['黒','#1b1714'],['金色','#e0b04a'],['空色','#a0d8ef']];
-const DIRS=['北','北東','東','南東','南','南西','西','北西'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const fmt=()=>new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric'});
 const make=()=>{const i=roll();const t=tier(i);const items=Object.entries(CATS).map(([k,v])=>[k,pick(v[t])]);
   const lucky={item:pick(ITEMS),color:Math.floor(Math.random()*COLORS.length),dir:pick(DIRS),num:1+Math.floor(Math.random()*9)};
-  return{i,n:1+Math.floor(Math.random()*50),items,lucky,day:today(),d:new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric'})}};
+  return{i,n:1+Math.floor(Math.random()*50),items,lucky,day:today(),d:fmt()}};
 
 let hist=[];
 try{hist=JSON.parse(localStorage.getItem('omikuji-hist')||'[]')}catch(e){hist=[]}
 const save=()=>{try{localStorage.setItem('omikuji-hist',JSON.stringify(hist.slice(0,12)))}catch(e){}};
 
+const stage=$('stage');
+for(let k=0;k<9;k++){const p=document.createElement('span');p.className='petal';p.style.left=(5+k*11)+'%';p.style.animationDuration=(7+(k*37%5))+'s';p.style.animationDelay=(-k*1.3)+'s';stage.prepend(p)}
+
 function blank(){
   $('slip').classList.add('wait');
   $('rank').textContent='？';
-  $('poem').textContent='今日の運勢は\nまだ引いていません\n筒を振って\nおみくじを\n引いてください';
+  $('poem').textContent='今日の運勢は\nまだ引いていないよ\n筒をふって\nおみくじを\n引いてみてね';
   $('no').textContent='第　番';
-  $('date').textContent=new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric'});
+  $('date').textContent=fmt();
   $('items').innerHTML='';
   $('luckyBox').hidden=true;
 }
@@ -205,8 +227,8 @@ function renderHist(){
 const fig=$('fig'),btn=$('draw');
 const drawn=()=>hist[0]&&hist[0].day===today();
 function left(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const min=Math.ceil((m-n)/60000);return Math.floor(min/60)+'時間'+(min%60)+'分'}
-function lock(){btn.disabled=true;btn.textContent='今日はもう引きました';$('note').textContent='次に引けるまで あと'+left()}
-function unlock(){btn.disabled=false;btn.textContent='おみくじを引く';$('note').textContent='1日1回だけ引けます'}
+function lock(){btn.disabled=true;btn.textContent='今日はもう引いたよ';$('note').textContent='次に引けるまで あと'+left()}
+function unlock(){btn.disabled=false;btn.textContent='おみくじを引く';$('note').textContent='1日1回だけ引けるよ'}
 btn.addEventListener('click',()=>{
   if(drawn())return;
   btn.disabled=true;
@@ -218,13 +240,13 @@ btn.addEventListener('click',()=>{
     $('num').textContent=kan(f.n);
     fig.classList.add('out');
     setTimeout(()=>{show(f,true);hist.unshift(f);hist=hist.slice(0,12);save();renderHist();lock()},still?0:500);
-  },still?0:720);
+  },still?0:780);
 });
 $('reset').addEventListener('click',()=>{hist=hist.filter(h=>h.day===today());save();renderHist()});
 
 if(drawn()){show(hist[0],false);fig.classList.add('out');lock()}else{blank();unlock()}
 renderHist();
-const tick=setInterval(()=>{if(btn.textContent!=='今日はもう引きました')return;if(drawn())lock();else{blank();fig.classList.remove('out');unlock()}},30000);
+const tick=setInterval(()=>{if(!btn.disabled||btn.textContent!=='今日はもう引いたよ')return;if(drawn())lock();else{blank();fig.classList.remove('out');unlock()}},30000);
 }
 </script>
 </body>

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -50,6 +50,14 @@ button:disabled{opacity:.6;cursor:default}
 .items div{display:flex;gap:10px;padding:6px 0;border-bottom:1px dotted #d6c8b8}
 .items dt{font-weight:700;color:#c8321b;white-space:nowrap}
 .items dd{margin:0;font-size:15px}
+.lucky-h{font:700 16px "Shippori Mincho B1",serif;color:#c8321b;margin:4px 8px 0}
+.lucky{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-inline:8px;margin:0}
+.lucky div{background:#fbf1e6;border-radius:4px;padding:8px 12px}
+.lucky dt{font-size:13px;color:#7a6a5a}
+.lucky dd{margin:0;font:700 18px/1.4 "Shippori Mincho B1",serif}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.2)}
+.note{font-size:14px;margin:0;text-align:center;opacity:.92}
+.wait .rank{color:#b9a993}
 .hist{margin-top:28px}
 .hist h2{font:700 20px "Shippori Mincho B1",serif;margin:0 0 10px}
 .hist ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -67,7 +75,7 @@ button:disabled{opacity:.6;cursor:default}
 
 <div class="band"><div class="wrap">
   <h1>おみくじ</h1>
-  <p class="lead">筒を振って、今日の運勢を占いましょう。</p>
+  <p class="lead">筒を振って、今日の運勢を占いましょう。おみくじは1日1回です。</p>
   <div class="main">
     <div class="stage">
       <div class="fig" id="fig">
@@ -99,6 +107,7 @@ button:disabled{opacity:.6;cursor:default}
         <button id="draw">おみくじを引く</button>
         <button class="ghost" id="reset">履歴を消す</button>
       </div>
+      <p class="note" id="note"></p>
     </div>
 
     <article class="slip" id="slip" aria-live="polite">
@@ -108,6 +117,15 @@ button:disabled{opacity:.6;cursor:default}
         <div class="poem" id="poem"></div>
       </div>
       <dl class="items" id="items"></dl>
+      <div id="luckyBox">
+        <p class="lucky-h">今日のラッキー</p>
+        <dl class="lucky">
+          <div><dt>アイテム</dt><dd id="lItem"></dd></div>
+          <div><dt>カラー</dt><dd><span class="sw" id="lSw"></span><span id="lColor"></span></dd></div>
+          <div><dt>方角</dt><dd id="lDir"></dd></div>
+          <div><dt>ナンバー</dt><dd id="lNum"></dd></div>
+        </dl>
+      </div>
     </article>
   </div>
 
@@ -143,13 +161,32 @@ const $=id=>document.getElementById(id);
 const tier=i=>i<=1?0:i<=3?1:2;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const roll=()=>{const tot=RANKS.reduce((s,x)=>s+x.w,0);let v=Math.random()*tot;for(let i=0;i<RANKS.length;i++){v-=RANKS[i].w;if(v<0)return i}return 0};
-const make=()=>{const i=roll();const t=tier(i);const items=Object.entries(CATS).map(([k,v])=>[k,pick(v[t])]);return{i,n:1+Math.floor(Math.random()*50),items,d:new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric'})}};
+const ITEMS=['お守り','手鏡','白いハンカチ','鈴のついた小物','折りたたみ傘','和菓子','温かい緑茶','文庫本','万年筆','イヤホン','マグカップ','キーホルダー','手帳','ハンドクリーム','スニーカー','腕時計','栞','観葉植物','おにぎり','香りのよい石けん'];
+const COLORS=[['朱色','#d3381c'],['山吹色','#f8b500'],['若竹色','#68be8d'],['藍色','#165e83'],['桜色','#f6c5c9'],['藤色','#bbbcde'],['白','#ffffff'],['黒','#1b1714'],['金色','#e0b04a'],['空色','#a0d8ef']];
+const DIRS=['北','北東','東','南東','南','南西','西','北西'];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const make=()=>{const i=roll();const t=tier(i);const items=Object.entries(CATS).map(([k,v])=>[k,pick(v[t])]);
+  const lucky={item:pick(ITEMS),color:Math.floor(Math.random()*COLORS.length),dir:pick(DIRS),num:1+Math.floor(Math.random()*9)};
+  return{i,n:1+Math.floor(Math.random()*50),items,lucky,day:today(),d:new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric'})}};
 
 let hist=[];
 try{hist=JSON.parse(localStorage.getItem('omikuji-hist')||'[]')}catch(e){hist=[]}
 const save=()=>{try{localStorage.setItem('omikuji-hist',JSON.stringify(hist.slice(0,12)))}catch(e){}};
 
+function blank(){
+  $('slip').classList.add('wait');
+  $('rank').textContent='？';
+  $('poem').textContent='今日の運勢は\nまだ引いていません\n筒を振って\nおみくじを\n引いてください';
+  $('no').textContent='第　番';
+  $('date').textContent=new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric'});
+  $('items').innerHTML='';
+  $('luckyBox').hidden=true;
+}
 function show(f,anim){
+  $('slip').classList.remove('wait');
+  const L=f.lucky;
+  $('luckyBox').hidden=!L;
+  if(L){$('lItem').textContent=L.item;$('lColor').textContent=COLORS[L.color][0];$('lSw').style.background=COLORS[L.color][1];$('lDir').textContent=L.dir;$('lNum').textContent=L.num}
   const R=RANKS[f.i];
   $('rank').textContent=R.r;
   $('poem').textContent=R.p;
@@ -166,7 +203,12 @@ function renderHist(){
 }
 
 const fig=$('fig'),btn=$('draw');
+const drawn=()=>hist[0]&&hist[0].day===today();
+function left(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const min=Math.ceil((m-n)/60000);return Math.floor(min/60)+'時間'+(min%60)+'分'}
+function lock(){btn.disabled=true;btn.textContent='今日はもう引きました';$('note').textContent='次に引けるまで あと'+left()}
+function unlock(){btn.disabled=false;btn.textContent='おみくじを引く';$('note').textContent='1日1回だけ引けます'}
 btn.addEventListener('click',()=>{
+  if(drawn())return;
   btn.disabled=true;
   fig.classList.remove('out');fig.classList.add('shake');
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -175,15 +217,14 @@ btn.addEventListener('click',()=>{
     const f=make();
     $('num').textContent=kan(f.n);
     fig.classList.add('out');
-    setTimeout(()=>{show(f,true);hist.unshift(f);hist=hist.slice(0,12);save();renderHist();btn.disabled=false;btn.textContent='もう一度引く'},still?0:500);
+    setTimeout(()=>{show(f,true);hist.unshift(f);hist=hist.slice(0,12);save();renderHist();lock()},still?0:500);
   },still?0:720);
 });
-$('reset').addEventListener('click',()=>{hist=[];save();renderHist()});
+$('reset').addEventListener('click',()=>{hist=hist.filter(h=>h.day===today());save();renderHist()});
 
-const first=hist[0]||{i:0,n:12,items:Object.entries(CATS).map(([k,v])=>[k,v[0][0]]),d:new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric'})};
-show(first,false);
-fig.classList.add('out');
+if(drawn()){show(hist[0],false);fig.classList.add('out');lock()}else{blank();unlock()}
 renderHist();
+const tick=setInterval(()=>{if(btn.textContent!=='今日はもう引きました')return;if(drawn())lock();else{blank();fig.classList.remove('out');unlock()}},30000);
 }
 </script>
 </body>
